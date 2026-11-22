@@ -9,6 +9,7 @@ fact plumbing that makes a generated chain actually solvable.
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 
 import pytest
 
@@ -21,6 +22,19 @@ from scenarioforge.vulns import (
     validate_vuln_metadata_doc,
 )
 from scenarioforge.vulns.metadata import _index_from_records
+
+
+def test_curated_saltstack_guidance_documents_blind_callback():
+    metadata = Path(__file__).resolve().parents[1] / 'vuln_metadata.yaml'
+    index = load_vuln_metadata_file(metadata)
+    assert not index.errors
+    salt = index.lookup('saltstack/CVE-2020-16846')
+    assert salt is not None
+    instructions = '\n'.join(step['instructions'] for step in salt.access_instructions['steps'])
+    assert 'one-shot HTTP listener' in instructions
+    assert '--data-binary @{{ARTIFACT_PATH}}' in instructions
+    assert 'captured POST body' in instructions
+    assert 'Read the command output in the HTTP response' not in instructions
 
 
 # ---------------------------------------------------------------------------

@@ -589,23 +589,32 @@ def injects_result(summary: dict[str, Any]) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 
 def _section_is_active(root: Any, section_name: str) -> bool:
-    """A section counts as active when it exists and either declares a positive
-    density or carries at least one selected item row."""
+    """A section counts as active when it plans work or selects an item row.
+
+    A resolved section can retain its authoring density while its explicit
+    count is zero. In that case no runtime artifacts are expected.
+    """
     if root is None:
         return False
     try:
         for section in root.iter("section"):
             if _name(section.get("name")).lower() != section_name.lower():
                 continue
+            for item in list(section):
+                if _name(item.get("selected")):
+                    return True
+            count_raw = _name(section.get("explicit_count"))
+            if count_raw:
+                try:
+                    return int(count_raw) > 0
+                except ValueError:
+                    pass
             density_raw = _name(section.get("density"))
             try:
                 if density_raw and float(density_raw) > 0:
                     return True
             except ValueError:
                 pass
-            for item in list(section):
-                if _name(item.get("selected")):
-                    return True
         return False
     except Exception:
         return False

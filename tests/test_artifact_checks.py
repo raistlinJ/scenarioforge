@@ -172,6 +172,13 @@ def test_expected_true_when_item_selected_even_if_density_zero():
     assert ac.traffic_expected(root) is True
 
 
+def test_explicit_zero_count_does_not_expect_traffic_or_segmentation_artifacts():
+    root = _xml(['<section name="Traffic" density="0.5" explicit_count="0"/>',
+                 '<section name="Segmentation" density="0.5" explicit_count="0"/>'])
+    assert ac.traffic_expected(root) is False
+    assert ac.segmentation_expected(root) is False
+
+
 def test_expected_false_when_section_absent():
     root = _xml(['<section name="Routing" density="1.0"/>'])
     assert ac.segmentation_expected(root) is False
